@@ -2,6 +2,10 @@
 
 Secure note-taking REST API with JWT auth, role-based access control, MongoDB aggregation, and pagination.
 
+- **Live API:** https://ciphernote-backend.vercel.app
+- **Live frontend:** https://ciphernote-frontend.vercel.app
+- **Frontend repository:** https://github.com/HedaetShahriar/ciphernote-frontend
+
 ## Stack
 
 - Express 5 + TypeScript
@@ -48,25 +52,37 @@ Available scripts: `dev`, `build`, `typecheck`, `seed`, `start`.
 
 ## Deploy on Vercel
 
+The API is deployed as a Vercel Function at
+**https://ciphernote-backend.vercel.app**.
+
+- Vercel project: `ciphernote-backend`
+- Framework: Express, Node.js 24
+- Git: connected to `HedaetShahriar/ciphernote-backend`, production branch `main`
+- Build: `npm run build`, using the default install command
+- No `vercel.json` required
+
 The Express app is exported from `src/app.ts` for Vercel Functions; `src/index.ts`
 remains the local server entrypoint. A small `index.js` adapter re-exports the
 compiled app so Vercel can use its Express preset without transpiling the
 TypeScript source itself. Vercel runs `npm run build` first, so `dist/` is
-available to the adapter. No `vercel.json` is required. MongoDB connections are
-cached across warm invocations.
+available to the adapter. MongoDB connections are cached across warm invocations.
 
-1. Import the backend repository into Vercel.
-2. Add these environment variables for Production and Preview:
-   - `MONGODB_URI` — Atlas URI including the database name
-   - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — fresh secrets
-   - `CLIENT_URL` — the deployed frontend origin
-3. Do not add `NODE_ENV=production` as a project environment variable. Vercel
-   sets production at runtime, and setting it as a build environment variable can
-   make npm omit build-time devDependencies.
-4. Do not add `ADMIN_*` or `DEMO_USER_PASSWORD` as runtime variables unless you
-   intend to run the seed script from that environment. Seed locally against the
-   same MongoDB database instead.
-5. Deploy through the connected Git repository or the Vercel CLI:
+Production and Preview environment variables:
+
+- `MONGODB_URI` — Atlas URI including the database name
+- `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — fresh secrets
+- `CLIENT_URL` — https://ciphernote-frontend.vercel.app
+
+Do not add `NODE_ENV=production` as a project environment variable. Vercel sets
+production at runtime, and setting it as a build environment variable can make
+npm omit build-time devDependencies.
+
+Do not add `ADMIN_*` or `DEMO_USER_PASSWORD` as runtime variables unless you
+intend to run the seed script from that environment. Seed locally against the
+same MongoDB database instead.
+
+Pushing to `main` triggers a new deployment through the connected Git repository.
+You can also deploy from the CLI:
 
 ```bash
 vercel link --project ciphernote-backend
@@ -86,8 +102,9 @@ the values.
   configure Atlas network access accordingly, using the narrowest rule available.
 - Run `npm run seed` locally against the deployed database once; do not expose the
   demo seed credentials on a public API.
-- After the backend deploys, set the frontend's `API_PROXY_TARGET` to the backend
-  HTTPS URL.
+- The frontend's Vercel project uses
+  `API_PROXY_TARGET=https://ciphernote-backend.vercel.app` for Production and
+  Preview, so the browser stays same-origin and uses the refresh cookie.
 
 ## Demo credentials
 
@@ -98,7 +115,12 @@ After `npm run seed` with the default `.env.example` values:
 | Admin | `admin@ciphernote.local` | `AdminDemo123!` |
 | User | `alice@ciphernote.local` | `UserDemo123!` |
 
-These are intentionally published demo-only credentials for the public sample app. Change `ADMIN_PASSWORD` and `DEMO_USER_PASSWORD` before deploying with real data. Bob, Carol, and the community members receive random passwords. The frontend sign-in panel includes one-click buttons that fill both credentials.
+These are intentionally published demo-only credentials for the public sample
+app. Change `ADMIN_PASSWORD` and `DEMO_USER_PASSWORD` before deploying with real
+data. Bob, Carol, and the community members receive random passwords.
+
+Try them at **https://ciphernote-frontend.vercel.app**. The frontend sign-in panel
+includes one-click buttons that fill both credentials.
 
 ## Auth
 
