@@ -46,6 +46,44 @@ The API is served at `http://localhost:5000`.
 
 Available scripts: `dev`, `build`, `typecheck`, `seed`, `start`.
 
+## Deploy on Vercel
+
+The Express app is exported from `src/app.ts` for Vercel Functions; `src/index.ts`
+remains the local server entrypoint. `vercel.json` gives the function a 60-second
+max duration, and MongoDB connections are cached across warm invocations.
+
+1. Import the backend repository into Vercel.
+2. Add these environment variables for Production and Preview:
+   - `MONGODB_URI` — Atlas URI including the database name
+   - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — fresh secrets
+   - `CLIENT_URL` — the deployed frontend origin
+   - `NODE_ENV=production`
+3. Do not add `ADMIN_*` or `DEMO_USER_PASSWORD` as runtime variables unless you
+   intend to run the seed script from that environment. Seed locally against the
+   same MongoDB database instead.
+4. Deploy with the Vercel CLI or dashboard:
+
+```bash
+vercel link --project ciphernote-backend
+vercel --prod
+```
+
+Set environment variables through the dashboard or `vercel env add`; never commit
+the values.
+
+### Vercel considerations
+
+- The function connects lazily on the first request and reuses the connection
+  while the instance stays warm.
+- Rate limiting is in-memory, so each function instance has its own budget. Use a
+  shared store such as Redis before relying on strict limits in production.
+- Atlas must allow the Vercel function to connect. Vercel uses dynamic egress IPs;
+  configure Atlas network access accordingly, using the narrowest rule available.
+- Run `npm run seed` locally against the deployed database once; do not expose the
+  demo seed credentials on a public API.
+- After the backend deploys, set the frontend's `API_PROXY_TARGET` to the backend
+  HTTPS URL.
+
 ## Demo credentials
 
 After `npm run seed` with the default `.env.example` values:
