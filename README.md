@@ -49,19 +49,21 @@ Available scripts: `dev`, `build`, `typecheck`, `seed`, `start`.
 ## Deploy on Vercel
 
 The Express app is exported from `src/app.ts` for Vercel Functions; `src/index.ts`
-remains the local server entrypoint. `vercel.json` gives the function a 60-second
-max duration, and MongoDB connections are cached across warm invocations.
+remains the local server entrypoint. Vercel detects the Express preset, so no
+`vercel.json` is required. MongoDB connections are cached across warm invocations.
 
 1. Import the backend repository into Vercel.
 2. Add these environment variables for Production and Preview:
    - `MONGODB_URI` — Atlas URI including the database name
    - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — fresh secrets
    - `CLIENT_URL` — the deployed frontend origin
-   - `NODE_ENV=production`
-3. Do not add `ADMIN_*` or `DEMO_USER_PASSWORD` as runtime variables unless you
+3. Do not add `NODE_ENV=production` as a project environment variable. Vercel
+   sets production at runtime, and setting it as a build environment variable can
+   make npm omit build-time devDependencies.
+4. Do not add `ADMIN_*` or `DEMO_USER_PASSWORD` as runtime variables unless you
    intend to run the seed script from that environment. Seed locally against the
    same MongoDB database instead.
-4. Deploy with the Vercel CLI or dashboard:
+5. Deploy through the connected Git repository or the Vercel CLI:
 
 ```bash
 vercel link --project ciphernote-backend
