@@ -49,8 +49,11 @@ Available scripts: `dev`, `build`, `typecheck`, `seed`, `start`.
 ## Deploy on Vercel
 
 The Express app is exported from `src/app.ts` for Vercel Functions; `src/index.ts`
-remains the local server entrypoint. Vercel detects the Express preset, so no
-`vercel.json` is required. MongoDB connections are cached across warm invocations.
+remains the local server entrypoint. A small `index.js` adapter re-exports the
+compiled app so Vercel can use its Express preset without transpiling the
+TypeScript source itself. Vercel runs `npm run build` first, so `dist/` is
+available to the adapter. No `vercel.json` is required. MongoDB connections are
+cached across warm invocations.
 
 1. Import the backend repository into Vercel.
 2. Add these environment variables for Production and Preview:
