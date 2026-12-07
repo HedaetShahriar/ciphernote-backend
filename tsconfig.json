@@ -25,15 +25,14 @@
 
     // Output
     "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
 
     // Additional Options
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "noEmitOnError": true
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]
